@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Chrysalis Interface AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #dfe6f0;
+  --mist: rgba(90,130,200,.04);
+  --glass: rgba(220,232,248,.55);
+  --glass-border: rgba(100,140,200,.22);
+  --glass-hover: rgba(225,236,252,.72);
+  --nc-color: rgba(22,75,195,1);
+  --cd-color: rgba(18,128,175,1);
+  --ml-color: rgba(100,50,195,1);
+  --anchor-color: rgba(12,145,95,1);
+  --text-primary: rgba(14,26,64,1);
+  --text-secondary: rgba(45,75,140,.92);
+  --text-mono: rgba(55,90,155,.85);
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-serif: 'Cormorant Garamond', serif;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  overflow: hidden;
+}
+
+/* ── NOISE LAYER ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+  opacity: .032;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── AMBIENT GLOW ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 38%, rgba(100,155,235,.1) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 25% at 20% 75%, rgba(80,148,218,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 30% at 80% 20%, rgba(155,125,235,.06) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── MAIN LAYOUT ── */
+#root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* ── FROST VEIL ── */
+#frost {
+  position: fixed; inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 1.4s ease;
+}
+#frost::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    rgba(180,205,238,.96) 0%,
+    rgba(195,218,245,.92) 40%,
+    rgba(175,205,238,.88) 100%);
+  backdrop-filter: blur(12px);
+}
+#frost > * { position: relative; z-index: 1; }
+
+.frost-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: rgba(30,55,110,.8);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.frost-title {
+  font-family: var(--font-serif);
+  font-size: 42px;
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(18,42,100,1);
+  letter-spacing: -.01em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.frost-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(35,60,115,.75);
+  letter-spacing: .1em;
+}
+.frost-divider {
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(40,80,160,.2), transparent);
+  margin: 16px 0;
+}
+.frost-data {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.frost-datum {
+  text-align: center;
+}
+.frost-datum-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: rgba(35,60,115,.72);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.frost-datum-value {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(18,42,100,.9);
+}
+.frost-btn {
+  padding: 10px 32px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  border: 1px solid rgba(40,90,180,.45);
+  background: rgba(40,90,200,.1);
+  color: rgba(20,55,140,.9);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all .25s;
+  outline: none;
+}
+.frost-btn:hover {
+  background: rgba(40,90,200,.14);
+  border-color: rgba(40,90,180,.5);
+  color: rgba(15,45,120,.88);
+  transform: translateY(-1px);
+}
+.frost-btn:active { transform: translateY(0); }
+
+/* ── UI LAYER ── */
+#ui {
+  position: fixed; inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  pointer-events: none;
+}
+#ui.visible { opacity: 1; pointer-events: all; }
+
+/* ── TOP BAR ── */
+.top-bar {
+  position: absolute;
+  top: 20px; left: 28px; right: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(210,225,245,.55);
+  border: 1px solid rgba(100,140,200,.2);
+  border-radius: 12px;
+  padding: 10px 16px;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+.top-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.top-brand-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: rgba(14,36,100,.92);
+}
+.top-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: rgba(50,85,155,.82);
+  text-transform: uppercase;
+}
+.top-status {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: rgba(50,85,155,.88);
+  text-transform: uppercase;
+}
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(12,165,100,.78);
+  box-shadow: 0 0 5px rgba(12,165,100,.38);
+  animation: pulse-dot 3s ease-in-out infinite;
+}
+.status-dot.warn { background: rgba(210,140,10,.78); box-shadow: 0 0 5px rgba(210,140,10,.38); }
+
+@keyframes pulse-dot {
+  0%,100%{opacity:.7} 50%{opacity:1}
+}
+
+/* ── PHASE CONTROLS ── */
+.phase-controls {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0;
+  border: 1px solid rgba(110,150,210,.2);
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(215,228,248,.82);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 16px rgba(80,120,200,.1);
+}
+.phase-btn {
+  padding: 7px 20px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border: none;
+  background: transparent;
+  color: rgba(55,85,155,.75);
+  cursor: pointer;
+  transition: all .22s;
+  position: relative;
+  outline: none;
+}
+.phase-btn + .phase-btn::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; height: 60%;
+  width: 1px;
+  background: rgba(110,150,210,.25);
+}
+.phase-btn.active {
+  background: rgba(22,75,195,.12);
+  color: rgba(10,40,150,1);
+}
+.phase-btn:hover:not(.active):not(.locked) {
+  color: rgba(30,70,155,.9);
+  background: rgba(22,75,195,.08);
+}
+.phase-btn.locked { opacity: .45; cursor: not-allowed; }
+.anchor-btn {
+  border-left: 1px solid rgba(110,150,210,.25);
+  color: rgba(10,130,80,.8);
+}
+.anchor-btn:hover { color: rgba(8,120,72,1) !important; background: rgba(12,145,95,.1) !important; }
+
+/* ── MAIN CANVAS ── */
+.main-canvas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#halo-svg {
+  width: min(520px, 80vmin);
+  height: min(520px, 80vmin);
+  overflow: visible;
+}
+
+/* ── VITALS OVERLAY (flanking the halo) ── */
+.vitals-left, .vitals-right {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.vitals-left { left: max(28px, calc(50% - 360px)); }
+.vitals-right { right: max(28px, calc(50% - 360px)); align-items: flex-end; }
+
+.vital-card {
+  background: rgba(210,225,245,.58);
+  border: 1px solid rgba(100,140,200,.28);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-width: 148px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 2px 20px rgba(60,100,180,.08), inset 0 1px 0 rgba(255,255,255,.35);
+  transition: background .3s;
+}
+.vital-card:hover { background: rgba(218,232,250,.72); }
+.vital-card-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: .14em;
+  color: rgba(30,60,130,.88);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+.vital-card-value {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+.vital-card-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(30,62,135,.82);
+  margin-top: 5px;
+  font-style: italic;
+}
+.vital-bar {
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(60,100,180,.15);
+  margin-top: 8px;
+  overflow: hidden;
+}
+.vital-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+  transition: width 1.8s ease;
+}
+
+/* ── VOICE BAR ── */
+.voice-bar {
+  position: absolute;
+  bottom: 140px; left: 28px; right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(215,228,248,.75);
+  border: 1px solid rgba(110,150,210,.25);
+  border-radius: 12px;
+  padding: 11px 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 18px rgba(80,120,200,.08);
+}
+.voice-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(130,195,255,.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.voice-waves {
+  display: flex;
+  gap: 2.5px;
+  align-items: center;
+  height: 16px;
+  flex-shrink: 0;
+}
+.vw {
+  width: 2px;
+  background: rgba(35,105,210,.42);
+  border-radius: 2px;
+  transform-origin: center;
+  animation: vwave 1.1s ease-in-out infinite;
+}
+.vw:nth-child(1){height:30%;animation-delay:0s}
+.vw:nth-child(2){height:80%;animation-delay:.08s}
+.vw:nth-child(3){height:55%;animation-delay:.16s}
+.vw:nth-child(4){height:95%;animation-delay:.04s}
+.vw:nth-child(5){height:45%;animation-delay:.12s}
+.vw:nth-child(6){height:70%;animation-delay:.2s}
+.vw:nth-child(7){height:35%;animation-delay:.1s}
+@keyframes vwave { 0%,100%{transform:scaleY(.3)} 50%{transform:scaleY(1)} }
+
+.voice-text {
+  flex: 1;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(20,45,120,.92);
+  line-height: 1.45;
+}
+.voice-meta {
+  text-align: right;
+  flex-shrink: 0;
+}
+.voice-freq {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(20,85,195,.85);
+  display: block;
+}
+.voice-type {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: rgba(50,85,155,.75);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+  display: block;
+}
+
+/* ── PHASE CARDS ── */
+.phase-cards {
+  position: absolute;
+  bottom: 20px; left: 28px; right: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.phase-card {
+  background: rgba(210,225,245,.62);
+  border: 1px solid rgba(110,150,210,.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: background .25s, border-color .25s, transform .18s;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+.phase-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(80,140,220,.22), transparent);
+}
+.phase-card:hover:not(.locked) {
+  background: rgba(218,232,250,.78);
+  transform: translateY(-1px);
+}
+.phase-card.active { border-color: rgba(22,75,195,.4); background: rgba(22,75,195,.1); }
+.phase-card.locked { opacity: .55; cursor: not-allowed; }
+.phase-card.done { border-color: rgba(12,145,95,.32); }
+.pc-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  position: absolute; top: 14px; right: 14px;
+  transition: background .5s, box-shadow .5s;
+}
+.pc-dot.active { background: rgba(22,75,195,1); box-shadow: 0 0 8px rgba(22,75,195,.55); }
+.pc-dot.done { background: rgba(12,145,95,1); box-shadow: 0 0 8px rgba(12,145,95,.5); }
+.pc-dot.locked { background: rgba(100,120,160,.45); }
+.pc-phase {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: .14em;
+  color: rgba(30,65,145,.92);
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.pc-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(10,20,55,1);
+  margin-bottom: 5px;
+}
+.pc-desc {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: rgba(25,55,125,.92);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ── LOG PANEL ── */
+.log-panel {
+  position: absolute;
+  top: 72px; right: 28px;
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  background: rgba(208,222,242,.48);
+  border: 1px solid rgba(100,140,200,.18);
+  border-radius: 10px;
+  padding: 10px 12px;
+  backdrop-filter: blur(10px);
+}
+.log-line {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .04em;
+  color: rgba(55,88,165,.78);
+  animation: log-in .35s ease forwards;
+}
+.log-line.ok { color: rgba(10,128,65,.88); }
+.log-line.warn { color: rgba(165,85,10,.88); }
+@keyframes log-in { from{opacity:0;transform:translateX(4px)} to{opacity:1;transform:translateX(0)} }
+
+/* ── ANCHOR OVERLAY ── */
+#anchor-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .6s ease;
+}
+#anchor-overlay.visible { opacity: 1; }
+.anchor-bloom-text {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(10,118,68,.98);
+  letter-spacing: .04em;
+  margin-top: 12px;
+  animation: fade-shimmer 2s ease infinite;
+}
+.anchor-bloom-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .18em;
+  color: rgba(10,108,60,.78);
+  text-transform: uppercase;
+}
+@keyframes fade-shimmer { 0%,100%{opacity:.7} 50%{opacity:1} }
+
+/* ── SVG ANIMATIONS ── */
+@keyframes halo-breathe { 0%,100%{opacity:.82;transform:scale(1)} 50%{opacity:1;transform:scale(1.012)} }
+@keyframes rot-cw { to{stroke-dashoffset:-628} }
+@keyframes rot-ccw { to{stroke-dashoffset:628} }
+@keyframes arc-draw { from{stroke-dashoffset:var(--arc-len,400)} to{stroke-dashoffset:0} }
+@keyframes bead-pulse { 0%,100%{opacity:.5;r:4} 50%{opacity:1;r:5.5} }
+@keyframes bloom-in { 0%{r:0;opacity:0} 70%{opacity:1} 100%{r:180;opacity:0} }
+@keyframes fade-in-up { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes anchor-appear { 0%{opacity:0;transform:scale(.85)} 100%{opacity:1;transform:scale(1)} }
+@keyframes ring-complete { 0%{stroke-dasharray:0 753} 100%{stroke-dasharray:753 0} }
+
+.halo-bg { animation: halo-breathe 5s ease-in-out infinite; transform-origin: 260px 260px; }
+.nc-ring { animation: rot-cw 9s linear infinite; transform-origin: 260px 260px; }
+.cd-ring { animation: rot-ccw 14s linear infinite; transform-origin: 260px 260px; }
+.ml-ring { animation: rot-cw 22s linear infinite; transform-origin: 260px 260px; }
+
+/* ── PHASE ELEMENT TRANSITIONS ── */
+.phase-el { transition: opacity .9s ease; }
+
+/* ── SCROLLBAR HIDE ── */
+::-webkit-scrollbar { display: none; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 800px) {
+  .vitals-left, .vitals-right { display: none; }
+  .phase-cards { grid-template-columns: 1fr; bottom: 10px; }
+  #halo-svg { width: min(340px, 75vmin); height: min(340px, 75vmin); }
+  .voice-bar { bottom: 300px; }
+}
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- FROST VEIL -->
+  <div id="frost">
+    <div class="frost-eyebrow">Aether-Touch Motor Recovery Interface · v4.1</div>
+    <div class="frost-title">Cryo-Pod 07</div>
+    <div class="frost-sub">Post-Stasis Neural Re-integration Protocol</div>
+    <div class="frost-divider"></div>
+    <div class="frost-data">
+      <div class="frost-datum">
+        <div class="frost-datum-label">Stasis Duration</div>
+        <div class="frost-datum-value">18.4 yr</div>
+      </div>
+      <div class="frost-datum">
+        <div class="frost-datum-label">Core Temp</div>
+        <div class="frost-datum-value">−196°C</div>
+      </div>
+      <div class="frost-datum">
+        <div class="frost-datum-label">Cryo-Density</div>
+        <div class="frost-datum-value">94%</div>
+      </div>
+    </div>
+    <button class="frost-btn" onclick="startRecovery()">Initiate Neural Re-integration</button>
+  </div>
+
+  <!-- MAIN UI -->
+  <div id="ui">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="top-brand">
+        <div class="top-brand-name">Aether-Touch</div>
+        <div class="top-brand-sub">Post-Cryostasis Re-integration · Build 4.1.07</div>
+      </div>
+      <div class="top-status">
+        <div class="status-pill"><div class="status-dot warn" id="status-nc-dot"></div><span id="status-nc-label">NC: Scanning</span></div>
+        <div class="status-pill"><div class="status-dot" id="status-sys-dot"></div><span>Haptic Array: Online</span></div>
+        <div class="status-pill"><div class="status-dot"></div><span>Iso-Tone: 40Hz</span></div>
+      </div>
+    </div>
+
+    <!-- PHASE CONTROLS -->
+    <div class="phase-controls">
+      <button class="phase-btn active" id="pbtn-1" onclick="activatePhase(1)">Phase I</button>
+      <button class="phase-btn locked" id="pbtn-2" onclick="activatePhase(2)">Phase II</button>
+      <button class="phase-btn locked" id="pbtn-3" onclick="activatePhase(3)">Phase III</button>
+      <button class="phase-btn anchor-btn" onclick="triggerAnchor()">Neural Anchor ↗</button>
+    </div>
+
+    <!-- LOG PANEL -->
+    <div class="log-panel" id="log"></div>
+
+    <!-- LEFT VITALS -->
+    <div class="vitals-left">
+      <div class="vital-card">
+        <div class="vital-card-label">Neural Coherence</div>
+        <div class="vital-card-value" id="nc-val" style="color: var(--nc-color)">—</div>
+        <div class="vital-card-sub">Cortex–Limb Sync Rate</div>
+        <div class="vital-bar"><div class="vital-bar-fill" id="nc-bar" style="width:0%;background: linear-gradient(90deg, rgba(22,75,195,.3), rgba(35,110,220,.72));"></div></div>
+      </div>
+      <div class="vital-card">
+        <div class="vital-card-label">Cryo-Density</div>
+        <div class="vital-card-value" id="cd-val" style="color: var(--cd-color)">—</div>
+        <div class="vital-card-sub">Residual Cellular Slush</div>
+        <div class="vital-bar"><div class="vital-bar-fill" id="cd-bar" style="width:0%;background: linear-gradient(90deg, rgba(18,125,172,.35), rgba(22,158,200,.68));"></div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT VITALS -->
+    <div class="vitals-right">
+      <div class="vital-card" style="text-align:right">
+        <div class="vital-card-label">Metabolic Load</div>
+        <div class="vital-card-value" id="hr-val" style="color: var(--ml-color)">—</div>
+        <div class="vital-card-sub">Heart rate · bpm</div>
+        <div class="vital-bar"><div class="vital-bar-fill" id="hr-bar" style="width:0%;background: linear-gradient(90deg, rgba(95,45,195,.32), rgba(135,85,220,.62));float:right"></div></div>
+      </div>
+      <div class="vital-card" style="text-align:right">
+        <div class="vital-card-label">O₂ Saturation</div>
+        <div class="vital-card-value" id="o2-val" style="color: var(--ml-color)">—</div>
+        <div class="vital-card-sub">SpO₂ · Peripheral</div>
+        <div class="vital-bar"><div class="vital-bar-fill" id="o2-bar" style="width:0%;background: linear-gradient(90deg, rgba(95,45,195,.32), rgba(135,85,220,.62));float:right"></div></div>
+      </div>
+      <div class="vital-card" style="text-align:right">
+        <div class="vital-card-label">Core Temperature</div>
+        <div class="vital-card-value" id="temp-val" style="color: var(--ml-color)">—</div>
+        <div class="vital-card-sub">°C · Rising</div>
+      </div>
+    </div>
+
+    <!-- HALO CANVAS -->
+    <div class="main-canvas">
+      <svg id="halo-svg" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+        <defs>
+          <radialGradient id="halo-grd" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(90,140,230,.0)"/>
+            <stop offset="55%" stop-color="rgba(80,130,220,.05)"/>
+            <stop offset="100%" stop-color="rgba(60,110,210,.0)"/>
+          </radialGradient>
+          <radialGradient id="center-grd" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(70,130,220,.09)"/>
+            <stop offset="100%" stop-color="rgba(60,110,210,.0)"/>
+          </radialGradient>
+          <radialGradient id="anchor-grd" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(15,160,105,.15)"/>
+            <stop offset="100%" stop-color="rgba(10,140,85,.0)"/>
+          </radialGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="10"/>
+          </filter>
+          <filter id="mist" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="18"/>
+          </filter>
+          <clipPath id="halo-clip">
+            <circle cx="260" cy="260" r="200"/>
+          </clipPath>
+        </defs>
+
+        <!-- Distant mist halos -->
+        <circle cx="260" cy="260" r="240" fill="none" stroke="rgba(75,125,210,.04)" stroke-width="80" filter="url(#mist)"/>
+        <circle cx="260" cy="260" r="190" fill="none" stroke="rgba(75,135,215,.055)" stroke-width="50" filter="url(#soft)"/>
+
+        <!-- Halo background -->
+        <circle cx="260" cy="260" r="195" fill="url(#halo-grd)" class="halo-bg"/>
+
+        <!-- Tick marks on outer ring -->
+        <g id="tick-ring" opacity=".45">
+          <!-- generated by JS -->
+        </g>
+
+        <!-- Decorative outer rings -->
+        <circle cx="260" cy="260" r="195" fill="none" stroke="rgba(75,125,210,.22)" stroke-width="1.5"/>
+        <circle cx="260" cy="260" r="192" fill="none" stroke="rgba(75,125,210,.14)" stroke-width=".5" stroke-dasharray="3 9"/>
+
+        <!-- Neural Coherence arc -->
+        <circle id="nc-ring" cx="260" cy="260" r="172"
+          fill="none" stroke="rgba(22,80,210,.75)" stroke-width="3.5"
+          stroke-dasharray="0 1082" stroke-linecap="round"
+          class="nc-ring" transform="rotate(-90 260 260)"/>
+
+        <!-- NC glow -->
+        <circle id="nc-ring-glow" cx="260" cy="260" r="172"
+          fill="none" stroke="rgba(22,80,210,.2)" stroke-width="10"
+          stroke-dasharray="0 1082" stroke-linecap="round"
+          transform="rotate(-90 260 260)" filter="url(#glow)"/>
+
+        <!-- Cryo-Density counter arc -->
+        <circle cx="260" cy="260" r="158"
+          fill="none" stroke="rgba(18,148,190,.55)" stroke-width="2.5"
+          stroke-dasharray="80 914" stroke-linecap="round"
+          class="cd-ring"/>
+
+        <!-- Metabolic arc -->
+        <circle cx="260" cy="260" r="144"
+          fill="none" stroke="rgba(108,55,205,.45)" stroke-width="2"
+          stroke-dasharray="55 850" stroke-linecap="round"
+          class="ml-ring"/>
+
+        <!-- Inner subtle rings -->
+        <circle cx="260" cy="260" r="130" fill="none" stroke="rgba(65,115,210,.08)" stroke-width=".5"/>
+        <circle cx="260" cy="260" r="110" fill="none" stroke="rgba(65,115,210,.06)" stroke-width=".5" stroke-dasharray="2 6"/>
+
+        <!-- Center gradient -->
+        <circle cx="260" cy="260" r="100" fill="url(#center-grd)"/>
+
+        <!-- Center text -->
+        <text x="260" y="226" text-anchor="middle" font-family="'DM Mono', monospace" font-size="8.5" fill="rgba(45,78,155,.75)" letter-spacing="2">NEURAL COHERENCE</text>
+        <text id="halo-nc" x="260" y="270" text-anchor="middle" font-family="'Syne', sans-serif" font-size="44" font-weight="600" fill="rgba(15,45,155,.95)" filter="url(#glow)">—</text>
+        <text x="260" y="290" text-anchor="middle" font-family="'DM Mono', monospace" font-size="8" fill="rgba(45,78,155,.65)" letter-spacing="1.5">SYNC RATE</text>
+
+        <line x1="220" y1="308" x2="300" y2="308" stroke="rgba(65,110,200,.2)" stroke-width=".5"/>
+
+        <text x="210" y="328" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7.5" fill="rgba(45,78,155,.65)" letter-spacing="1">CRYO-DENSITY</text>
+        <text id="halo-cd" x="210" y="346" text-anchor="middle" font-family="'Syne', sans-serif" font-size="16" font-weight="600" fill="rgba(15,118,165,.9)">—</text>
+
+        <text x="310" y="328" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7.5" fill="rgba(45,78,155,.65)" letter-spacing="1">METABOLIC</text>
+        <text id="halo-ml" x="310" y="346" text-anchor="middle" font-family="'Syne', sans-serif" font-size="16" font-weight="600" fill="rgba(95,45,188,.88)">—</text>
+
+        <!-- Top label -->
+        <text x="260" y="48" text-anchor="middle" font-family="'DM Mono', monospace" font-size="8" fill="rgba(45,78,155,.6)" letter-spacing="2.5">VITALITY HALO · POD 07</text>
+
+        <!-- PHASE I: Light Beads (interactive) -->
+        <g id="p1-group" class="phase-el" opacity="0">
+          <!-- Left hand beads -->
+          <g id="beads-left" filter="url(#glow)">
+            <circle class="bead-hit" data-bead="L0" cx="70" cy="260" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-L0" cx="70" cy="260" r="4.5" fill="rgba(30,100,215,.65)" style="animation:bead-pulse 2s ease-in-out infinite; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="L1" cx="88" cy="232" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-L1" cx="88" cy="232" r="3.8" fill="rgba(35,110,218,.55)" style="animation:bead-pulse 2s ease-in-out infinite .3s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="L2" cx="52" cy="238" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-L2" cx="52" cy="238" r="3.2" fill="rgba(40,115,220,.6)" style="animation:bead-pulse 2s ease-in-out infinite .6s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="L3" cx="85" cy="284" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-L3" cx="85" cy="284" r="4" fill="rgba(25,95,210,.5)" style="animation:bead-pulse 2s ease-in-out infinite .9s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="L4" cx="55" cy="282" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-L4" cx="55" cy="282" r="3.5" fill="rgba(35,108,215,.55)" style="animation:bead-pulse 2s ease-in-out infinite 1.2s; pointer-events:none"/>
+          </g>
+          <!-- Right hand beads -->
+          <g id="beads-right" filter="url(#glow)">
+            <circle class="bead-hit" data-bead="R0" cx="450" cy="260" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-R0" cx="450" cy="260" r="4.5" fill="rgba(30,100,215,.65)" style="animation:bead-pulse 2s ease-in-out infinite .15s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="R1" cx="432" cy="232" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-R1" cx="432" cy="232" r="3.8" fill="rgba(35,110,218,.55)" style="animation:bead-pulse 2s ease-in-out infinite .45s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="R2" cx="468" cy="238" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-R2" cx="468" cy="238" r="3.2" fill="rgba(40,115,220,.6)" style="animation:bead-pulse 2s ease-in-out infinite .75s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="R3" cx="435" cy="284" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-R3" cx="435" cy="284" r="4" fill="rgba(25,95,210,.5)" style="animation:bead-pulse 2s ease-in-out infinite 1.05s; pointer-events:none"/>
+            <circle class="bead-hit" data-bead="R4" cx="465" cy="282" r="10" fill="transparent" style="cursor:pointer"/>
+            <circle class="bead-vis" id="bv-R4" cx="465" cy="282" r="3.5" fill="rgba(35,108,215,.55)" style="animation:bead-pulse 2s ease-in-out infinite 1.35s; pointer-events:none"/>
+          </g>
+          <!-- Ripple burst (reused, moved by JS) -->
+          <circle id="bead-ripple" cx="-999" cy="-999" r="0" fill="none" stroke="rgba(30,100,210,.65)" stroke-width="1" pointer-events="none"/>
+
+          <text x="70" y="315" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7.5" fill="rgba(45,78,155,.72)" letter-spacing="1.5">L. HAND</text>
+          <text x="450" y="315" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7.5" fill="rgba(45,78,155,.72)" letter-spacing="1.5">R. HAND</text>
+
+          <!-- Progress counter -->
+          <text id="bead-progress-label" x="260" y="468" text-anchor="middle" font-family="'DM Mono', monospace" font-size="8" fill="rgba(45,78,155,.8)" letter-spacing="1.5">0 / 10 BEADS CLEARED</text>
+          <text x="260" y="482" text-anchor="middle" font-family="'DM Mono', monospace" font-size="8" fill="rgba(45,78,155,.6)" letter-spacing="1.5">PHASE I · DISTAL · CLICK EACH BEAD TO POP</text>
+
+          <!-- Progress pips -->
+          <g id="bead-pips" transform="translate(210,494)">
+            <!-- 10 pips generated by JS -->
+          </g>
+        </g>
+
+        <!-- PHASE II: Volumetric Arcs -->
+        <g id="p2-group" class="phase-el" opacity="0">
+          <path id="arc-L1" d="M 30,440 Q 10,270 140,145" fill="none" stroke="rgba(25,148,200,.42)" stroke-width="3" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500" filter="url(#glow)"/>
+          <path id="arc-L2" d="M 50,455 Q 18,280 158,158" fill="none" stroke="rgba(20,138,190,.2)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="470" stroke-dashoffset="470"/>
+          <path id="arc-R1" d="M 490,440 Q 510,270 380,145" fill="none" stroke="rgba(105,55,205,.4)" stroke-width="3" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500" filter="url(#glow)"/>
+          <path id="arc-R2" d="M 470,455 Q 502,280 362,158" fill="none" stroke="rgba(95,48,190,.2)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="470" stroke-dashoffset="470"/>
+          <text x="260" y="480" text-anchor="middle" font-family="'DM Mono', monospace" font-size="8" fill="rgba(45,78,155,.7)" letter-spacing="1.5">PHASE II · AXIAL · PAINT ARCS THROUGH FULL SHOULDER ROTATION</text>
+        </g>
+
+        <!-- PHASE III: Weight-bearing touchpoints -->
+        <g id="p3-group" class="phase-el" opacity="0">
+          <!-- Left foot -->
+          <circle cx="55" cy="445" r="22" fill="rgba(12,155,100,.06)" stroke="rgba(12,155,100,.2)" stroke-width="1.5"/>
+          <circle cx="55" cy="445" r="12" fill="rgba(12,165,108,.1)" stroke="rgba(12,165,108,.35)" stroke-width="1"/>
+          <circle cx="55" cy="445" r="5" fill="rgba(12,175,112,.7)" filter="url(#glow)"/>
+          <text x="55" y="478" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,128,80,.75)" letter-spacing="1.5">L-FOOT</text>
+          <!-- Right foot -->
+          <circle cx="465" cy="445" r="22" fill="rgba(12,155,100,.06)" stroke="rgba(12,155,100,.2)" stroke-width="1.5"/>
+          <circle cx="465" cy="445" r="12" fill="rgba(12,165,108,.1)" stroke="rgba(12,165,108,.35)" stroke-width="1"/>
+          <circle cx="465" cy="445" r="5" fill="rgba(12,175,112,.7)" filter="url(#glow)"/>
+          <text x="465" y="478" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,128,80,.75)" letter-spacing="1.5">R-FOOT</text>
+          <!-- Core -->
+          <circle cx="260" cy="470" r="18" fill="rgba(12,155,100,.05)" stroke="rgba(12,155,100,.15)" stroke-width="1.5"/>
+          <circle cx="260" cy="470" r="9" fill="rgba(12,165,108,.1)" stroke="rgba(12,165,108,.3)" stroke-width="1"/>
+          <circle cx="260" cy="470" r="4" fill="rgba(12,175,112,.65)" filter="url(#glow)"/>
+          <text x="260" y="500" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7" fill="rgba(10,128,80,.75)" letter-spacing="1.5">CORE STABILISATION</text>
+          <text x="260" y="515" text-anchor="middle" font-family="'DM Mono', monospace" font-size="7.5" fill="rgba(10,118,72,.65)" letter-spacing="1.5">PHASE III · LOW-GRAVITY WEIGHT-BEARING · 0.08g SIMULATION</text>
+        </g>
+
+        <!-- Neural Anchor Ring (revealed on anchor confirmation) -->
+        <circle id="anchor-outer-ring" cx="260" cy="260" r="210" fill="none" stroke="rgba(12,158,100,.24)" stroke-width="1" stroke-dasharray="10 6" opacity="0" transition="opacity 1s"/>
+        <circle id="anchor-glow-ring" cx="260" cy="260" r="210" fill="none" stroke="rgba(12,158,100,.1)" stroke-width="12" opacity="0" filter="url(#soft)"/>
+        <circle id="anchor-center-fill" cx="260" cy="260" r="100" fill="url(#anchor-grd)" opacity="0"/>
+      </svg>
+    </div>
+
+    <!-- VOICE BAR -->
+    <div class="voice-bar">
+      <div class="voice-icon">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="7" cy="7" r="6" stroke="rgba(35,100,210,.35)" stroke-width=".8"/>
+          <circle cx="7" cy="7" r="2" fill="rgba(35,100,210,.55)"/>
+        </svg>
+      </div>
+      <div class="voice-waves">
+        <div class="vw"></div><div class="vw"></div><div class="vw"></div>
+        <div class="vw"></div><div class="vw"></div><div class="vw"></div><div class="vw"></div>
+      </div>
+      <div class="voice-text" id="voice-text">Isochronic tone synthesiser initialising · 40Hz motor-cortex stimulation pattern active</div>
+      <div class="voice-meta">
+        <span class="voice-freq" id="voice-freq">40.0 Hz</span>
+        <span class="voice-type">Isochronic · Gamma Band</span>
+      </div>
+    </div>
+
+    <!-- PHASE CARDS -->
+    <div class="phase-cards">
+      <div class="phase-card active" id="pcard-1" onclick="activatePhase(1)">
+        <div class="pc-dot active" id="pdot-1"></div>
+        <div class="pc-phase">Phase I</div>
+        <div class="pc-name">Distal Recovery</div>
+        <div class="pc-desc">Hands & fingers · high-frequency precision · light-bead haptic array · 10 focal points per hand</div>
+      </div>
+      <div class="phase-card locked" id="pcard-2" onclick="activatePhase(2)">
+        <div class="pc-dot locked" id="pdot-2"></div>
+        <div class="pc-phase">Phase II</div>
+        <div class="pc-name">Axial Recovery</div>
+        <div class="pc-desc">Shoulders & upper body · volumetric arc painting · forced rotation & reaching extension</div>
+      </div>
+      <div class="phase-card locked" id="pcard-3" onclick="activatePhase(3)">
+        <div class="pc-dot locked" id="pdot-3"></div>
+        <div class="pc-phase">Phase III</div>
+        <div class="pc-name">Core / Lower</div>
+        <div class="pc-desc">Weight-bearing touchpoints · pod-edge haptic anchors · 0.08g gravity simulation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANCHOR OVERLAY -->
+  <div id="anchor-overlay">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle id="bloom1" cx="60" cy="60" r="0" fill="rgba(12,168,105,.1)" stroke="rgba(12,168,105,.4)" stroke-width="1"/>
+      <circle id="bloom2" cx="60" cy="60" r="0" fill="none" stroke="rgba(12,168,105,.25)" stroke-width=".5"/>
+      <circle cx="60" cy="60" r="8" fill="rgba(12,178,110,.92)" filter="url(#glow)"/>
+    </svg>
+    <div class="anchor-bloom-text">Neural Anchor Confirmed</div>
+    <div class="anchor-bloom-sub">Coherence: Stable · Phase IV Protocol Unlocked</div>
+  </div>
+
+</div><!-- #root -->
+
+<script>
+let currentPhase = 0;
+let vitalsTimer = null;
+let logCount = 0;
+let ncValue = 0;
+
+// ── BEAD STATE ──
+const TOTAL_BEADS = 10;
+const beadIds = ['L0','L1','L2','L3','L4','R0','R1','R2','R3','R4'];
+const poppedBeads = new Set();
+
+function initBeadPips() {
+  const g = document.getElementById('bead-pips');
+  if (!g) return;
+  beadIds.forEach((id, i) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('id','pip-' + id);
+    c.setAttribute('cx', i * 10);
+    c.setAttribute('cy', 0);
+    c.setAttribute('r', 3);
+    c.setAttribute('fill','rgba(55,95,185,.15)');
+    c.setAttribute('stroke','rgba(55,95,185,.25)');
+    c.setAttribute('stroke-width','0.5');
+    g.appendChild(c);
+  });
+}
+
+function popBead(beadId) {
+  if (poppedBeads.has(beadId)) return;
+  poppedBeads.add(beadId);
+
+  // Hide the visible bead with burst
+  const vis = document.getElementById('bv-' + beadId);
+  const hit = document.querySelector('[data-bead="' + beadId + '"]');
+  if (vis) {
+    vis.style.transition = 'r .15s ease-out, opacity .3s ease';
+    vis.style.animation = 'none';
+    vis.setAttribute('r', '12');
+    vis.setAttribute('fill', 'rgba(40,115,220,.92)');
+    vis.style.opacity = '0';
+    setTimeout(() => { if (vis) vis.style.display = 'none'; }, 350);
+  }
+  if (hit) hit.style.pointerEvents = 'none';
+
+  // Ripple effect
+  const cx = vis ? parseFloat(vis.getAttribute('cx')) : 0;
+  const cy = vis ? parseFloat(vis.getAttribute('cy')) : 0;
+  const ripple = document.getElementById('bead-ripple');
+  if (ripple) {
+    ripple.setAttribute('cx', cx);
+    ripple.setAttribute('cy', cy);
+    ripple.setAttribute('r','0');
+    ripple.style.opacity = '1';
+    ripple.style.transition = 'none';
+    setTimeout(() => {
+      ripple.style.transition = 'r .5s ease-out, opacity .5s ease-out';
+      ripple.setAttribute('r','22');
+      ripple.style.opacity = '0';
+    }, 20);
+  }
+
+  // Pip fill
+  const pip = document.getElementById('pip-' + beadId);
+  if (pip) {
+    pip.setAttribute('fill','rgba(22,88,210,.8)');
+    pip.setAttribute('stroke','rgba(40,118,225,.6)');
+  }
+
+  // Progress label
+  const count = poppedBeads.size;
+  const label = document.getElementById('bead-progress-label');
+  if (label) label.textContent = count + ' / ' + TOTAL_BEADS + ' BEADS CLEARED';
+
+  // Log
+  addLog('Bead ' + beadId + ' cleared · ' + count + '/' + TOTAL_BEADS, 'ok');
+
+  // Voice hints at milestones
+  if (count === 1) setVoiceText("Good. Feel that. Your fingertips are waking up.", "48.0");
+  if (count === 5) setVoiceText("Halfway. Your neural pathways are rebuilding. Keep going.", "50.0");
+  if (count === 8) setVoiceText("Almost there. Two more. Stay precise.", "52.0");
+
+  // All done → auto-advance
+  if (count === TOTAL_BEADS) {
+    setTimeout(completeDistalPhase, 600);
+  }
+}
+
+function completeDistalPhase() {
+  addLog('DISTAL RECOVERY: COMPLETE', 'ok');
+  addLog('Phase II unlocking...', '');
+  setVoiceText("Distal recovery complete. Your hands are back. Phase II is ready.", "52.0");
+
+  // Unlock Phase II button/card
+  const btn2 = document.getElementById('pbtn-2');
+  const card2 = document.getElementById('pcard-2');
+  const dot2 = document.getElementById('pdot-2');
+  if (btn2) btn2.classList.remove('locked');
+  if (card2) card2.classList.remove('locked');
+  if (dot2) { dot2.className = 'pc-dot'; dot2.style.background = 'rgba(130,195,255,.5)'; }
+
+  // Brief flash on the halo to celebrate
+  const halo = document.querySelector('.halo-bg');
+  if (halo) {
+    halo.style.transition = 'opacity .2s';
+    halo.style.opacity = '1';
+    setTimeout(() => { halo.style.opacity = ''; }, 800);
+  }
+
+  // Auto-advance after short pause
+  setTimeout(() => activatePhase(2), 1800);
+}
+
+function initBeadListeners() {
+  document.querySelectorAll('.bead-hit').forEach(el => {
+    el.addEventListener('click', () => popBead(el.dataset.bead));
+    el.addEventListener('touchstart', e => { e.preventDefault(); popBead(el.dataset.bead); });
+  });
+}
+
+// ── VOICE ──
+const voiceLines = {
+  0: { text: "Isochronic tone synthesiser initialising · 40Hz motor-cortex stimulation pattern active", freq: "40.0" },
+  1: { text: "I can see your fingers. Click each bead — you will feel resistance in the empty air. Pop all ten.", freq: "48.0" },
+  2: { text: "Beautiful. Extend your right arm outward and trace the arc of light. Let the motion come from your shoulder.", freq: "52.0" },
+  3: { text: "Place your weight through your left foot now. The touchpoint will hold you. Trust the haptic field.", freq: "58.0" },
+  99: { text: "Neural anchor confirmed. Coherence is stable. You are here. Welcome back.", freq: "60.0" },
+};
+
+function setVoiceText(text, freq) {
+  document.getElementById('voice-text').textContent = text;
+  document.getElementById('voice-freq').textContent = freq + ' Hz';
+}
+
+function setVoice(phase) {
+  const v = voiceLines[phase] || voiceLines[0];
+  setVoiceText(v.text, v.freq);
+}
+
+// ── LOGS ──
+function addLog(msg, type) {
+  const p = document.getElementById('log');
+  const el = document.createElement('div');
+  el.className = 'log-line' + (type ? ' ' + type : '');
+  el.textContent = '> ' + msg;
+  p.appendChild(el);
+  while (p.children.length > 10) p.removeChild(p.firstChild);
+}
+
+// ── VITALS ──
+function updateVitals() {
+  const beadBonus = currentPhase === 1 ? Math.floor(poppedBeads.size * 2.5) : 0;
+  const baseNC = currentPhase === 0 ? 10 : currentPhase === 1 ? 20 + beadBonus : currentPhase === 2 ? 58 : 80;
+  ncValue = Math.min(100, baseNC + Math.round((Math.random() - .4) * 5));
+  const cdVal = Math.max(2, 95 - ncValue + Math.round(Math.random() * 6));
+  const hr = 56 + currentPhase * 9 + Math.round((Math.random() - .5) * 5);
+  const o2 = 95 + Math.round(Math.random() * 3);
+  const temp = (33.2 + currentPhase * 1.1 + Math.random() * .4).toFixed(1);
+
+  const haloNC = document.getElementById('halo-nc');
+  const haloCD = document.getElementById('halo-cd');
+  const haloML = document.getElementById('halo-ml');
+  if (haloNC) haloNC.textContent = ncValue + '%';
+  if (haloCD) haloCD.textContent = cdVal + '%';
+  if (haloML) haloML.textContent = hr + ' bpm';
+
+  const els = { 'nc-val': ncValue+'%', 'cd-val': cdVal+'%', 'hr-val': hr+' bpm', 'o2-val': o2+'%', 'temp-val': temp+'°C' };
+  for (const [id, val] of Object.entries(els)) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+  const bars = { 'nc-bar': ncValue, 'cd-bar': cdVal, 'hr-bar': (hr-50)/80*100, 'o2-bar': o2 };
+  for (const [id, pct] of Object.entries(bars)) { const el = document.getElementById(id); if (el) el.style.width = Math.min(100,Math.max(0,pct))+'%'; }
+
+  const ncRing = document.getElementById('nc-ring');
+  const ncGlow = document.getElementById('nc-ring-glow');
+  const circ = 2 * Math.PI * 172;
+  const filled = (ncValue / 100) * circ;
+  if (ncRing) ncRing.setAttribute('stroke-dasharray', filled.toFixed(1)+' '+(circ-filled).toFixed(1));
+  if (ncGlow) ncGlow.setAttribute('stroke-dasharray', filled.toFixed(1)+' '+(circ-filled).toFixed(1));
+
+  const sndot = document.getElementById('status-nc-dot');
+  const snlabel = document.getElementById('status-nc-label');
+  if (sndot && snlabel) {
+    if (ncValue > 60) { sndot.classList.remove('warn'); snlabel.textContent = 'NC: Stable'; }
+    else if (ncValue > 25) { sndot.classList.remove('warn'); snlabel.textContent = 'NC: Rising'; }
+    else { sndot.classList.add('warn'); snlabel.textContent = 'NC: Weak'; }
+  }
+
+  if (logCount % 3 === 0 && ncValue > 15) addLog('NC +' + (Math.round(Math.random()*4)+1) + '% coherence gain', 'ok');
+  if (logCount % 5 === 0 && cdVal > 55) addLog('CRYO-DENS residual: ' + cdVal + '%', 'warn');
+  if (logCount % 7 === 0) addLog('Haptic array: ' + (480+Math.round(Math.random()*32)) + ' nodes active', '');
+  logCount++;
+}
+
+// ── PHASE ACTIVATION ──
+function activatePhase(p) {
+  // Block advancing to phase 2 manually if beads not done
+  if (p === 2 && currentPhase === 1 && poppedBeads.size < TOTAL_BEADS) {
+    addLog('Complete distal recovery first', 'warn');
+    setVoiceText("Pop all ten beads before advancing. Take your time.", "48.0");
+    // Shake the Phase II button
+    const b = document.getElementById('pbtn-2');
+    if (b) { b.style.transform='translateX(-3px)'; setTimeout(()=>b.style.transform='translateX(3px)',80); setTimeout(()=>b.style.transform='',160); }
+    return;
+  }
+  if (p === 3 && currentPhase < 2) { addLog('Complete Phase II first', 'warn'); return; }
+
+  currentPhase = p;
+
+  [1,2,3].forEach(i => {
+    const btn = document.getElementById('pbtn-' + i);
+    const card = document.getElementById('pcard-' + i);
+    const dot = document.getElementById('pdot-' + i);
+    if (!btn || !card || !dot) return;
+    btn.className = 'phase-btn' + (i === p ? ' active' : i < p ? '' : ' locked');
+    card.className = 'phase-card' + (i === p ? ' active' : i < p ? ' done' : ' locked');
+    dot.className = 'pc-dot' + (i === p ? ' active' : i < p ? ' done' : ' locked');
+  });
+
+  const p1 = document.getElementById('p1-group');
+  const p2 = document.getElementById('p2-group');
+  const p3 = document.getElementById('p3-group');
+  p1.style.opacity = p === 1 ? '1' : '0';
+  p3.style.opacity = p === 3 ? '1' : '0';
+
+  if (p === 2) {
+    p2.style.opacity = '1';
+    setTimeout(() => {
+      ['arc-L1','arc-L2','arc-R1','arc-R2'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) { el.style.transition = `stroke-dashoffset ${1.6+i*.15}s ease-out ${i*.1}s`; el.style.strokeDashoffset = '0'; }
+      });
+    }, 80);
+  } else {
+    p2.style.opacity = '0';
+    ['arc-L1','arc-L2','arc-R1','arc-R2'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.style.transition = 'none'; el.style.strokeDashoffset = '500'; }
+    });
+  }
+
+  setVoice(p);
+
+  const logs = {
+    1: [['Phase I engaged — distal haptic array','ok'],['Light-beads: 10 · click to pop',''],['Haptic freq: 320Hz HF','']],
+    2: [['Phase II engaged — axial arcs online','ok'],['Volumetric paintfield: active',''],['Shoulder rotation: tracking','']],
+    3: [['Phase III engaged — core stabilisation','ok'],['Pod-edge anchors: online',''],['Weight sim: 0.08g','']],
+  };
+  if (logs[p]) logs[p].forEach(([m,t],i) => setTimeout(() => addLog(m,t), i*380));
+}
+
+// ── ANCHOR ──
+function triggerAnchor() {
+  if (currentPhase < 3) { addLog('Complete Phase III first', 'warn'); return; }
+  const overlay = document.getElementById('anchor-overlay');
+  const ar = document.getElementById('anchor-outer-ring');
+  const ag = document.getElementById('anchor-glow-ring');
+  const ac = document.getElementById('anchor-center-fill');
+  overlay.classList.add('visible');
+  if (ar) { ar.style.transition='opacity .8s'; ar.style.opacity='1'; }
+  if (ag) { ag.style.transition='opacity .8s'; ag.style.opacity='1'; }
+  if (ac) { ac.style.transition='opacity .8s'; ac.style.opacity='1'; }
+  const b1 = document.getElementById('bloom1');
+  const b2 = document.getElementById('bloom2');
+  if (b1) { b1.style.transition='r 1.2s ease-out, opacity 1.2s ease-out'; b1.setAttribute('r','55'); b1.style.opacity='0'; }
+  if (b2) { setTimeout(()=>{ b2.style.transition='r 1.8s ease-out, opacity 1.8s ease-out'; b2.setAttribute('r','60'); b2.style.opacity='0'; },300); }
+  setVoice(99);
+  addLog('NEURAL ANCHOR: CONFIRMED','ok');
+  addLog('Coherence: STABLE','ok');
+  addLog('Phase IV protocol: UNLOCKED','ok');
+  addLog('Re-integration: COMPLETE','ok');
+  setTimeout(()=>{
+    overlay.style.transition='opacity 1.4s ease';
+    overlay.classList.remove('visible');
+    setTimeout(()=>{ if(b1){b1.setAttribute('r','0');b1.style.opacity='1';} if(b2){b2.setAttribute('r','0');b2.style.opacity='1';} },1500);
+  },5000);
+}
+
+// ── BOOT ──
+function startRecovery() {
+  const frost = document.getElementById('frost');
+  frost.style.opacity = '0';
+  setTimeout(() => { frost.style.display = 'none'; }, 1500);
+
+  const ui = document.getElementById('ui');
+  setTimeout(() => {
+    ui.classList.add('visible');
+    initBeadPips();
+    initBeadListeners();
+    activatePhase(1);
+    vitalsTimer = setInterval(updateVitals, 1900);
+
+    addLog('POD-07 SEAL: OPEN','ok');
+    addLog('Core temp: +36.8°C stable','ok');
+    setTimeout(()=>addLog('Aether-Touch v4.1: online','ok'),600);
+    setTimeout(()=>addLog('Ultrasonic array: 512 nodes',''),1200);
+    setTimeout(()=>addLog('Neural baseline: scanning...',''),2000);
+    setTimeout(()=>addLog('Motor cortex: weak signal','warn'),3200);
+    setTimeout(()=>addLog('Phase I armed — click beads to clear',''),4000);
+
+    // Tick marks
+    const tickG = document.getElementById('tick-ring');
+    for (let i = 0; i < 60; i++) {
+      const angle = (i/60)*2*Math.PI - Math.PI/2;
+      const isMajor = i%5===0;
+      const r1 = isMajor ? 188 : 192; const r2 = 195;
+      const x1 = 260+r1*Math.cos(angle); const y1 = 260+r1*Math.sin(angle);
+      const x2 = 260+r2*Math.cos(angle); const y2 = 260+r2*Math.sin(angle);
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x1.toFixed(2)); line.setAttribute('y1',y1.toFixed(2));
+      line.setAttribute('x2',x2.toFixed(2)); line.setAttribute('y2',y2.toFixed(2));
+      line.setAttribute('stroke', isMajor?'rgba(55,100,195,.48)':'rgba(55,95,185,.22)');
+      line.setAttribute('stroke-width', isMajor?'1.5':'.8');
+      tickG.appendChild(line);
+    }
+  }, 1600);
+}
+</script>
+</body>
+</html>
